@@ -1,0 +1,11 @@
+Phân tích: Tại sao code đã có kiểm tra bindingResult.hasErrors() và return "employee-form"
+nhưng hệ thống vẫn quăng lỗi 400 Bad Request và hiển thị trang trắng?
+
+Lỗi nằm ở thứ tự tham số trong hàm saveEmployee.
+Trong Spring MVC, đối tượng BindingResult bắt buộc phải đứng ngay sau đối tượng cần được validate
+(đối tượng có @Valid).
+
+Hiện trạng: Bạn đang để tham số Model model xen giữa EmployeeDto và BindingResult.
+Hậu quả: Spring không thể liên kết kết quả validate vào bindingResult được. Khi thấy dữ liệu không hợp lệ
+(Age < 18), thay vì điền lỗi vào BindingResult để bạn xử lý trong code, Spring sẽ ném thẳng một ngoại lệ
+MethodArgumentNotValidException, dẫn đến trang trắng 400 Bad Request của Tomcat.
